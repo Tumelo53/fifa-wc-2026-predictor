@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Stage {
+  GROUP
+  R32
+  R16
+  QF
+  SF
+  THIRD
+  FINAL
+}
+
+model Team {
+  id          String @id @default(cuid())
+  name        String
+  fifaRanking Int
+  eloRating   Int
+  group       String
+  flagUrl     String
+  continent   String
+
+  matchesAsTeamA Match[]            @relation("TeamA")
+  matchesAsTeamB Match[]            @relation("TeamB")
+  simulations    SimulationResult[]
+}
+
+model Match {
+  id        String   @id @default(cuid())
+  stage     Stage
+  groupName String?
+  teamAId   String
+  teamBId   String
+  matchDate DateTime
+  venueCity String
+
+  teamA       Team         @relation("TeamA", fields: [teamAId], references: [id])
+  teamB       Team         @relation("TeamB", fields: [teamBId], references: [id])
+  predictions Prediction[]
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  passwordHash String
+  shareSlug    String       @unique @default(cuid())
+  predictions  Prediction[]
+  createdAt    DateTime     @default(now())
+}
+
+model Prediction {
+  id              String   @id @default(cuid())
+  userId          String
+  matchId         String
+  predictedWinner String?
+  scoreA          Int?
+  scoreB          Int?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id])
+  match Match @relation(fields: [matchId], references: [id])
+
+  @@unique([userId, matchId])
+}
+
+model SimulationResult {
+  id               String   @id @default(cuid())
+  teamId           String
+  winProbability   Float
+  finalProbability Float
+  sfProbability    Float
+  r16Probability   Float
+  qfProbability    Float
+  runAt            DateTime @default(now())
+
+  team Team @relation(fields: [teamId], references: [id])
+}

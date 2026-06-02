@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "client",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["vite", "--port", "3100", "--strictPort"],
+      "port": 3100,
+      "cwd": "C:\\Users\\Tumelo.Mothuli\\Desktop\\fifa-wc-2026-predictor\\client"
+    }
+  ]
+}
