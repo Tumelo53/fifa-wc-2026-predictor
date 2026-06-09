@@ -5,6 +5,7 @@ const navLinks = [
   { to: "/", label: "Home" },
   { to: "/predictor", label: "Predictor" },
   { to: "/groups", label: "Groups" },
+  { to: "/builder", label: "Build Bracket" },
   { to: "/ai-predictions", label: "AI Picks" },
   { to: "/bracket", label: "Bracket" },
 ];

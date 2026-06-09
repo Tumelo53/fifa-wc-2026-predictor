@@ -5,6 +5,7 @@ import { Predictor } from "./pages/Predictor";
 import { Groups } from "./pages/Groups";
 import { Bracket } from "./pages/Bracket";
 import { AIPredictions } from "./pages/AIPredictions";
+import { BracketBuilder } from "./pages/BracketBuilder";
 import { Login } from "./pages/Login";
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
           <Route path="/predictor" element={<Predictor />} />
           <Route path="/groups" element={<Groups />} />
           <Route path="/bracket" element={<Bracket />} />
+          <Route path="/builder" element={<BracketBuilder />} />
           <Route path="/ai-predictions" element={<AIPredictions />} />
           <Route path="/login" element={<Login />} />
         </Routes>
