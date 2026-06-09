@@ -3,6 +3,7 @@ import { useTournamentData } from "../hooks/useTournamentData";
 import { generateMatchPredictions, type AIPrediction } from "../utils/matchPredictions";
 import { predictFullTournament, type KnockoutPrediction } from "../utils/tournamentPredictor";
 import { TeamFlag } from "../components/TeamFlag";
+import { formatMatchDateTimeSAST } from "../utils/datetime";
 import type { Match } from "../types";
 
 const GROUPS = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"];
@@ -42,9 +43,7 @@ function MatchPredictionCard({ match, prediction }: { match: Match; prediction: 
     <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between mb-3">
         <span className="text-xs text-slate font-medium">
-          {new Date(match.matchDate).toLocaleDateString("en-GB", {
-            weekday: "short", day: "numeric", month: "short",
-          })}
+          {formatMatchDateTimeSAST(match.matchDate)}
           {" · "}{match.venueCity}
         </span>
         <ConfidenceBadge level={prediction.confidence} />
@@ -218,7 +217,7 @@ export function AIPredictions() {
     <div className="max-w-7xl mx-auto px-4 py-8">
       <h1 className="font-heading text-3xl font-bold mb-2">AI Match Predictions</h1>
       <p className="text-slate mb-6">
-        Game-by-game predictions powered by Dixon-Coles model with real FIFA rankings (June 2026).
+        Game-by-game predictions: Dixon-Coles model, real FIFA rankings (June 2026) &amp; recency-weighted form.
       </p>
 
       {/* Champion Banner */}

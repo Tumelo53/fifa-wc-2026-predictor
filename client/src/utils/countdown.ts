@@ -6,7 +6,8 @@ export interface CountdownValues {
   total: number;
 }
 
-const TOURNAMENT_START = new Date("2026-06-11T00:00:00Z").getTime();
+// First match: Mexico vs South Africa, 19:00 UTC (21:00 SAST), 11 June 2026
+const TOURNAMENT_START = new Date("2026-06-11T19:00:00Z").getTime();
 
 export function getCountdown(): CountdownValues {
   const now = Date.now();

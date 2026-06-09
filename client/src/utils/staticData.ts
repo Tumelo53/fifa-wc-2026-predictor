@@ -68,13 +68,6 @@ const teamDefs: { name: string; fifaRanking: number; eloRating: number; group: s
   { name: "Panama", fifaRanking: 47, eloRating: 1573, group: "L", continent: "North America", code: "pa" },
 ];
 
-const venues = [
-  "New York/New Jersey", "Los Angeles", "Dallas", "San Francisco",
-  "Miami", "Houston", "Atlanta", "Philadelphia",
-  "Seattle", "Kansas City", "Boston", "Mexico City",
-  "Guadalajara", "Monterrey", "Toronto", "Vancouver",
-];
-
 function buildTeams(): Team[] {
   return teamDefs.map((t) => ({
     id: `team-${t.code}`,
@@ -87,38 +80,111 @@ function buildTeams(): Team[] {
   }));
 }
 
+// ─── Official FIFA World Cup 2026 group-stage fixtures ───────────────
+// Real kickoff instants (ESPN schedule). Times are stored as true UTC
+// (ET kickoff + 4h, since June US Eastern = EDT = UTC-4) so the UI can
+// render them in any timezone. [utcKickoff, group, teamA, teamB, venue]
+type Fixture = [string, string, string, string, string];
+
+const FIXTURES: Fixture[] = [
+  // ── Matchday 1 ──
+  ["2026-06-11T19:00:00Z", "A", "Mexico", "South Africa", "Mexico City"],
+  ["2026-06-12T02:00:00Z", "A", "Korea Republic", "Czech Republic", "Guadalajara"],
+  ["2026-06-12T19:00:00Z", "B", "Canada", "Bosnia and Herzegovina", "Toronto"],
+  ["2026-06-13T01:00:00Z", "D", "USA", "Paraguay", "Inglewood"],
+  ["2026-06-13T19:00:00Z", "B", "Qatar", "Switzerland", "Santa Clara"],
+  ["2026-06-13T22:00:00Z", "C", "Brazil", "Morocco", "East Rutherford"],
+  ["2026-06-14T01:00:00Z", "C", "Haiti", "Scotland", "Foxborough"],
+  ["2026-06-14T04:00:00Z", "D", "Australia", "Turkey", "Vancouver"],
+  ["2026-06-14T17:00:00Z", "E", "Germany", "Curacao", "Houston"],
+  ["2026-06-14T20:00:00Z", "F", "Netherlands", "Japan", "Arlington"],
+  ["2026-06-14T23:00:00Z", "E", "Cote d'Ivoire", "Ecuador", "Philadelphia"],
+  ["2026-06-15T02:00:00Z", "F", "Sweden", "Tunisia", "Monterrey"],
+  ["2026-06-15T17:00:00Z", "H", "Spain", "Cape Verde", "Atlanta"],
+  ["2026-06-15T22:00:00Z", "G", "Belgium", "Egypt", "Seattle"],
+  ["2026-06-15T22:00:00Z", "H", "Saudi Arabia", "Uruguay", "Miami Gardens"],
+  ["2026-06-16T04:00:00Z", "G", "Iran", "New Zealand", "Inglewood"],
+  ["2026-06-16T19:00:00Z", "I", "France", "Senegal", "East Rutherford"],
+  ["2026-06-16T22:00:00Z", "I", "Iraq", "Norway", "Foxborough"],
+  ["2026-06-17T01:00:00Z", "J", "Argentina", "Algeria", "Kansas City"],
+  ["2026-06-17T04:00:00Z", "J", "Austria", "Jordan", "Santa Clara"],
+  ["2026-06-17T17:00:00Z", "K", "Portugal", "DR Congo", "Houston"],
+  ["2026-06-17T20:00:00Z", "L", "England", "Croatia", "Arlington"],
+  ["2026-06-17T23:00:00Z", "L", "Ghana", "Panama", "Toronto"],
+  ["2026-06-18T02:00:00Z", "K", "Uzbekistan", "Colombia", "Mexico City"],
+  // ── Matchday 2 ──
+  ["2026-06-18T16:00:00Z", "A", "Czech Republic", "South Africa", "Atlanta"],
+  ["2026-06-18T19:00:00Z", "B", "Switzerland", "Bosnia and Herzegovina", "Inglewood"],
+  ["2026-06-18T22:00:00Z", "B", "Canada", "Qatar", "Vancouver"],
+  ["2026-06-19T03:00:00Z", "A", "Mexico", "Korea Republic", "Guadalajara"],
+  ["2026-06-19T19:00:00Z", "D", "USA", "Australia", "Seattle"],
+  ["2026-06-19T22:00:00Z", "C", "Scotland", "Morocco", "Foxborough"],
+  ["2026-06-20T01:00:00Z", "C", "Brazil", "Haiti", "Philadelphia"],
+  ["2026-06-20T04:00:00Z", "D", "Turkey", "Paraguay", "Santa Clara"],
+  ["2026-06-20T17:00:00Z", "F", "Netherlands", "Sweden", "Houston"],
+  ["2026-06-20T20:00:00Z", "E", "Germany", "Cote d'Ivoire", "Toronto"],
+  ["2026-06-21T00:00:00Z", "E", "Ecuador", "Curacao", "Kansas City"],
+  ["2026-06-21T04:00:00Z", "F", "Tunisia", "Japan", "Monterrey"],
+  ["2026-06-21T16:00:00Z", "H", "Spain", "Saudi Arabia", "Atlanta"],
+  ["2026-06-21T19:00:00Z", "G", "Belgium", "Iran", "Inglewood"],
+  ["2026-06-21T22:00:00Z", "H", "Uruguay", "Cape Verde", "Miami Gardens"],
+  ["2026-06-22T01:00:00Z", "G", "New Zealand", "Egypt", "Vancouver"],
+  ["2026-06-22T17:00:00Z", "J", "Argentina", "Austria", "Arlington"],
+  ["2026-06-22T21:00:00Z", "I", "France", "Iraq", "Philadelphia"],
+  ["2026-06-23T00:00:00Z", "I", "Norway", "Senegal", "East Rutherford"],
+  ["2026-06-23T03:00:00Z", "J", "Jordan", "Algeria", "Santa Clara"],
+  ["2026-06-23T17:00:00Z", "K", "Portugal", "Uzbekistan", "Houston"],
+  ["2026-06-23T20:00:00Z", "L", "England", "Ghana", "Foxborough"],
+  ["2026-06-23T23:00:00Z", "L", "Panama", "Croatia", "Toronto"],
+  ["2026-06-24T02:00:00Z", "K", "Colombia", "DR Congo", "Guadalajara"],
+  // ── Matchday 3 ──
+  ["2026-06-24T19:00:00Z", "B", "Switzerland", "Canada", "Vancouver"],
+  ["2026-06-24T19:00:00Z", "B", "Bosnia and Herzegovina", "Qatar", "Seattle"],
+  ["2026-06-24T22:00:00Z", "C", "Scotland", "Brazil", "Miami Gardens"],
+  ["2026-06-24T22:00:00Z", "C", "Morocco", "Haiti", "Atlanta"],
+  ["2026-06-25T01:00:00Z", "A", "Czech Republic", "Mexico", "Mexico City"],
+  ["2026-06-25T01:00:00Z", "A", "South Africa", "Korea Republic", "Monterrey"],
+  ["2026-06-25T20:00:00Z", "E", "Ecuador", "Germany", "East Rutherford"],
+  ["2026-06-25T20:00:00Z", "E", "Curacao", "Cote d'Ivoire", "Philadelphia"],
+  ["2026-06-25T23:00:00Z", "F", "Japan", "Sweden", "Arlington"],
+  ["2026-06-25T23:00:00Z", "F", "Tunisia", "Netherlands", "Kansas City"],
+  ["2026-06-26T02:00:00Z", "D", "Turkey", "USA", "Inglewood"],
+  ["2026-06-26T02:00:00Z", "D", "Paraguay", "Australia", "Santa Clara"],
+  ["2026-06-26T19:00:00Z", "I", "Norway", "France", "Foxborough"],
+  ["2026-06-26T19:00:00Z", "I", "Senegal", "Iraq", "Toronto"],
+  ["2026-06-27T00:00:00Z", "H", "Cape Verde", "Saudi Arabia", "Houston"],
+  ["2026-06-27T00:00:00Z", "H", "Uruguay", "Spain", "Guadalajara"],
+  ["2026-06-27T03:00:00Z", "G", "Egypt", "Iran", "Seattle"],
+  ["2026-06-27T03:00:00Z", "G", "New Zealand", "Belgium", "Vancouver"],
+  ["2026-06-27T21:00:00Z", "L", "Panama", "England", "East Rutherford"],
+  ["2026-06-27T21:00:00Z", "L", "Croatia", "Ghana", "Philadelphia"],
+  ["2026-06-27T23:30:00Z", "K", "Colombia", "Portugal", "Miami Gardens"],
+  ["2026-06-27T23:30:00Z", "K", "DR Congo", "Uzbekistan", "Atlanta"],
+  ["2026-06-28T02:00:00Z", "J", "Algeria", "Austria", "Kansas City"],
+  ["2026-06-28T02:00:00Z", "J", "Jordan", "Argentina", "Arlington"],
+];
+
 function buildMatches(teams: Team[]): Match[] {
-  const matches: Match[] = [];
-  const groups = [...new Set(teams.map((t) => t.group))];
-  let matchDay = new Date("2026-06-11T18:00:00Z");
-  let venueIdx = 0;
+  const byName = new Map(teams.map((t) => [t.name, t]));
 
-  for (const group of groups) {
-    const groupTeams = teams.filter((t) => t.group === group);
-    const pairs: [number, number][] = [
-      [0, 1], [2, 3], [0, 2], [1, 3], [0, 3], [1, 2],
-    ];
-
-    for (const [i, j] of pairs) {
-      const teamA = groupTeams[i];
-      const teamB = groupTeams[j];
-      matches.push({
-        id: id(),
-        stage: "GROUP",
-        groupName: group,
-        teamAId: teamA.id,
-        teamBId: teamB.id,
-        matchDate: new Date(matchDay).toISOString(),
-        venueCity: venues[venueIdx % venues.length],
-        teamA,
-        teamB,
-      });
-      matchDay = new Date(matchDay.getTime() + 4 * 60 * 60 * 1000);
-      venueIdx++;
+  return FIXTURES.map(([utcKickoff, group, aName, bName, venue]) => {
+    const teamA = byName.get(aName);
+    const teamB = byName.get(bName);
+    if (!teamA || !teamB) {
+      throw new Error(`Fixture team not found: ${aName} vs ${bName}`);
     }
-  }
-
-  return matches;
+    return {
+      id: id(),
+      stage: "GROUP" as const,
+      groupName: group,
+      teamAId: teamA.id,
+      teamBId: teamB.id,
+      matchDate: utcKickoff,
+      venueCity: venue,
+      teamA,
+      teamB,
+    };
+  });
 }
 
 export const staticTeams = buildTeams();

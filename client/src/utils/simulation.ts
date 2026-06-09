@@ -1,4 +1,5 @@
 import type { Team, SimulationResult } from "../types";
+import { formAdjustedElo } from "./form";
 
 // ─── Real FIFA Ranking Points (June 10, 2026) ───────────────────────
 const FIFA_POINTS: Record<string, number> = {
@@ -108,9 +109,9 @@ function expectedGoals(
   const attProfile = getProfile(attackerId);
   const defProfile = getProfile(defenderId);
 
-  // ELO advantage component
-  const eloA = getElo(attackerId, attackerElo);
-  const eloD = getElo(defenderId, defenderElo);
+  // ELO advantage component — base FIFA points nudged by recent form
+  const eloA = formAdjustedElo(attackerId, getElo(attackerId, attackerElo));
+  const eloD = formAdjustedElo(defenderId, getElo(defenderId, defenderElo));
   const eloFactor = Math.pow(10, (eloA - eloD) / 800); // gentler than /400
 
   return BASE_GOALS * attProfile.attack * defProfile.defense * eloFactor;
