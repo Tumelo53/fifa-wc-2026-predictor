@@ -32,19 +32,19 @@ export const RECENT_FORM: Record<string, RecentResult[]> = {
     { gf: 2, ga: 0, oppElo: 1500 },
     { gf: 0, ga: 1, oppElo: 1880 },
   ],
-  "team-fr": [ // France — lost 1-2 to Côte d'Ivoire (rested starters)
+  "team-fr": [ // France — bounced back (Iceland) after a rotated loss to Côte d'Ivoire
+    { gf: 3, ga: 1, oppElo: 1500 },
     { gf: 1, ga: 2, oppElo: 1533 },
     { gf: 3, ga: 0, oppElo: 1500 },
     { gf: 2, ga: 1, oppElo: 1720 },
     { gf: 2, ga: 0, oppElo: 1600 },
-    { gf: 1, ga: 1, oppElo: 1820 },
   ],
-  "team-es": [ // Spain — drew Iraq, slightly underwhelming
+  "team-es": [ // Spain — unbeaten in 9, beat Peru; one flat draw vs Iraq
+    { gf: 3, ga: 1, oppElo: 1456 },
     { gf: 1, ga: 1, oppElo: 1448 },
-    { gf: 2, ga: 1, oppElo: 1650 },
-    { gf: 3, ga: 0, oppElo: 1450 },
-    { gf: 1, ga: 0, oppElo: 1700 },
-    { gf: 2, ga: 2, oppElo: 1760 },
+    { gf: 2, ga: 0, oppElo: 1650 },
+    { gf: 4, ga: 0, oppElo: 1450 },
+    { gf: 2, ga: 1, oppElo: 1700 },
   ],
   "team-gb-sct": [ // Scotland — 4-0 thumping of Bolivia
     { gf: 4, ga: 0, oppElo: 1330 },

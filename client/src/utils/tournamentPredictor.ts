@@ -116,26 +116,37 @@ export function predictFullTournament(
   const thirds = [...bestThirds].sort(
     (a, b) => getElo(b.team.id, b.team.eloRating) - getElo(a.team.id, a.team.eloRating)
   );
-  const t = (i: number) => thirds[i]?.team;
+  // 8 best third-place teams (already strength-sorted above)
+  const thirdTeams = thirds.slice(0, 8).map((s) => s.team);
 
-  // R32 matchups — group winners vs third-place, runners-up cross over
+  // Guard: a group winner must not meet the 3rd-place team from their own group
+  const winnersAH = [w("A"), w("B"), w("C"), w("D"), w("E"), w("F"), w("G"), w("H")];
+  for (let i = 0; i < winnersAH.length; i++) {
+    if (thirdTeams[i] && winnersAH[i] && thirdTeams[i].group === winnersAH[i].group) {
+      const swap = (i + 1) % thirdTeams.length;
+      [thirdTeams[i], thirdTeams[swap]] = [thirdTeams[swap], thirdTeams[i]];
+    }
+  }
+
+  // R32 matchups — all 12 winners + 12 runners-up + 8 best thirds, each once.
+  // Winners A–H meet the best thirds; winners I–L and the runners-up cross over.
   const r32Matchups: { a: Team; b: Team; label: string }[] = [
-    { a: w("A"), b: t(7), label: "R32-1" },
-    { a: w("B"), b: t(6), label: "R32-2" },
-    { a: w("C"), b: t(5), label: "R32-3" },
-    { a: w("D"), b: t(4), label: "R32-4" },
-    { a: w("E"), b: t(3), label: "R32-5" },
-    { a: w("F"), b: t(2), label: "R32-6" },
-    { a: w("G"), b: t(1), label: "R32-7" },
-    { a: w("H"), b: t(0), label: "R32-8" },
-    { a: ru("A"), b: ru("L"), label: "R32-9" },
-    { a: ru("B"), b: ru("K"), label: "R32-10" },
-    { a: ru("C"), b: ru("J"), label: "R32-11" },
-    { a: ru("D"), b: ru("I"), label: "R32-12" },
-    { a: ru("E"), b: ru("H"), label: "R32-13" },
-    { a: ru("F"), b: ru("G"), label: "R32-14" },
-    { a: w("I"), b: ru("D"), label: "R32-15" },
-    { a: w("J"), b: ru("C"), label: "R32-16" },
+    { a: w("A"), b: thirdTeams[0], label: "R32-1" },
+    { a: w("B"), b: thirdTeams[1], label: "R32-2" },
+    { a: w("C"), b: thirdTeams[2], label: "R32-3" },
+    { a: w("D"), b: thirdTeams[3], label: "R32-4" },
+    { a: w("E"), b: thirdTeams[4], label: "R32-5" },
+    { a: w("F"), b: thirdTeams[5], label: "R32-6" },
+    { a: w("G"), b: thirdTeams[6], label: "R32-7" },
+    { a: w("H"), b: thirdTeams[7], label: "R32-8" },
+    { a: w("I"), b: ru("B"), label: "R32-9" },
+    { a: w("J"), b: ru("A"), label: "R32-10" },
+    { a: w("K"), b: ru("D"), label: "R32-11" },
+    { a: w("L"), b: ru("C"), label: "R32-12" },
+    { a: ru("E"), b: ru("L"), label: "R32-13" },
+    { a: ru("F"), b: ru("K"), label: "R32-14" },
+    { a: ru("G"), b: ru("J"), label: "R32-15" },
+    { a: ru("H"), b: ru("I"), label: "R32-16" },
   ];
 
   const r32: KnockoutPrediction[] = r32Matchups.map((m) =>
