@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fostermelliar.co.za/sitemap.xml
