@@ -1,0 +1,214 @@
+// Multi-tenant WhatsApp automation.
+// One Business row == one client of the agency == one Meta phone number.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Business {
+  id       String @id @default(cuid())
+  name     String
+  slug     String @unique
+  timezone String @default("Africa/Johannesburg")
+
+  // Meta routing: inbound webhooks carry the phone_number_id, which is how we
+  // decide whose bot is being talked to.
+  phoneNumberId  String  @unique
+  wabaId         String?
+  // Per-tenant Cloud API token, AES-256-GCM encrypted at rest.
+  accessTokenEnc String?
+
+  greeting      String?
+  handoffNumber String? // WhatsApp id notified when a customer asks for a human
+
+  faqEnabled      Boolean @default(true)
+  bookingEnabled  Boolean @default(true)
+  orderingEnabled Boolean @default(true)
+
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contacts      Contact[]
+  conversations Conversation[]
+  messages      Message[]
+  faqs          FaqEntry[]
+  services      Service[]
+  hours         BusinessHour[]
+  bookings      Booking[]
+  products      Product[]
+  orders        Order[]
+}
+
+model Contact {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  waId       String // customer phone in E.164 without '+', as Meta sends it
+  name       String?
+  optedOut   Boolean  @default(false)
+  lastSeenAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  conversation Conversation?
+  bookings     Booking[]
+  orders       Order[]
+
+  @@unique([businessId, waId])
+}
+
+model Conversation {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  contactId  String   @unique
+  contact    Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  state   String @default("MENU")
+  context Json   @default("{}")
+
+  // Meta only allows free-form messages within 24h of the last inbound message.
+  lastInboundAt DateTime  @default(now())
+  // While set and in the future, the bot stays silent so a human can reply.
+  handoffUntil  DateTime?
+
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  messages Message[]
+
+  @@index([businessId, updatedAt])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  businessId     String
+  business       Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  // Meta's message id. Unique so redelivered webhooks are ignored.
+  waMessageId String  @unique
+  direction   String // "in" | "out"
+  kind        String // text | selection | media | location | template | unsupported
+  body        String?
+  payload     Json?
+  createdAt   DateTime @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model FaqEntry {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  question String
+  answer   String
+  keywords String[] @default([])
+  active   Boolean  @default(true)
+
+  @@index([businessId, active])
+}
+
+model Service {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+  durationMin Int
+  priceCents  Int     @default(0)
+  active      Boolean @default(true)
+
+  bookings Booking[]
+
+  @@index([businessId, active])
+}
+
+model BusinessHour {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  dayOfWeek  Int // 0 = Sunday .. 6 = Saturday
+  openMinute Int // minutes past local midnight, e.g. 09:00 -> 540
+  closeMinute Int
+
+  @@unique([businessId, dayOfWeek])
+}
+
+model Booking {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  contactId  String
+  contact    Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  serviceId  String
+  service    Service  @relation(fields: [serviceId], references: [id])
+
+  startAt DateTime
+  endAt   DateTime
+  status  String   @default("confirmed") // confirmed | cancelled | completed
+  notes   String?
+
+  reference String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([businessId, startAt])
+}
+
+model Product {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  sku         String
+  name        String
+  description String?
+  priceCents  Int
+  stock       Int? // null = untracked
+  active      Boolean @default(true)
+
+  orderItems OrderItem[]
+
+  @@unique([businessId, sku])
+  @@index([businessId, active])
+}
+
+model Order {
+  id         String   @id @default(cuid())
+  businessId String
+  business   Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  contactId  String
+  contact    Contact  @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  reference       String @unique
+  status          String @default("pending") // pending | confirmed | fulfilled | cancelled
+  totalCents      Int    @default(0)
+  deliveryAddress String?
+
+  items     OrderItem[]
+  createdAt DateTime    @default(now())
+
+  @@index([businessId, createdAt])
+}
+
+model OrderItem {
+  id      String @id @default(cuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productId      String
+  product        Product @relation(fields: [productId], references: [id])
+  nameSnapshot   String
+  unitPriceCents Int
+  quantity       Int
+}
